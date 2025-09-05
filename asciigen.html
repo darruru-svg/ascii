@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>High Quality ASCII Art Generator</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #222222;
+      --primary-color: #0066cc;
+      --card-bg-color: #f8f8f8;
+      --border-color: #ddd;
+      --input-bg-color: #f0f0f0;
+      --button-hover-bg: #004c99;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      background-color: var(--card-bg-color);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      text-align: center;
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 25px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 15px;
+      font-size: 1.8em;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 0.9em;
+    }
+    input[type="file"], input[type="number"], select {
+      width: 100%;
+      padding: 10px;
+      background-color: var(--input-bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    input[type="file"] { cursor: pointer; }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .checkbox-group input { margin-right: 10px; }
+    .output-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      margin-top: 25px;
+    }
+    .output-box {
+      background-color: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+    }
+    .output-box h2 {
+      margin-top: 0;
+      font-size: 1.2em;
+      color: var(--primary-color);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+    #imagePreview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-grow: 1;
+    }
+    #previewImage {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    #asciiResult { position: relative; }
+    #asciiOutput {
+      font-family: 'Courier New', Courier, monospace;
+      white-space: pre;
+      overflow: auto;
+      width: 100%;
+      height: 400px;
+      font-size: 8px;
+      line-height: 1.0;
+      letter-spacing: -0.5px;
+      background-color: var(--input-bg-color);
+      border-radius: 6px;
+      padding: 10px;
+      box-sizing: border-box;
+      color: #111;
+    }
+    #asciiOutput span { display: inline; }
+    .result-actions {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+    .action-button {
+      background-color: var(--primary-color);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background-color 0.3s;
+    }
+    .action-button:hover { background-color: var(--button-hover-bg); }
+    #initialMessage {
+      text-align: center;
+      color: #666;
+      margin-top: 50px;
+    }
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+      .output-area { grid-template-columns: 1fr; }
+      h1 { font-size: 1.5em; }
+      #asciiOutput { font-size: 6px; height: 300px; }
+    }
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .container { padding: 15px; }
+      .controls { grid-template-columns: 1fr; }
+      #asciiOutput { font-size: 5px; height: 250px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>High Quality ASCII Art Generator</h1>
+    <div class="controls">
+      <div class="control-group">
+        <label for="imageInput">1. Choose Image</label>
+        <input type="file" id="imageInput" accept="image/*">
+      </div>
+      <div class="control-group">
+        <label for="widthInput">2. ASCII Width (characters)</label>
+        <input type="number" id="widthInput" value="120" min="10" max="500">
+      </div>
+      <div class="control-group">
+        <label for="charSetSelect">3. Character Set</label>
+        <select id="charSetSelect">
+          <option value="standard">Standard (Clear)</option>
+          <option value="detailed">Highly Detailed</option>
+          <option value="blocks">Blocks (Shading)</option>
+          <option value="digital">Digital (Matrix Style)</option>
+          <option value="geometric">Geometric (Shapes)</option>
+          <option value="minimalist">Minimalist</option>
+          <option value="japanese">Japanese</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>4. Extra Options</label>
+        <div class="checkbox-group">
+          <input type="checkbox" id="invertCheckbox">
+          <label for="invertCheckbox">Invert Colors</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="colorCheckbox">
+          <label for="colorCheckbox">Use Original Colors</label>
+        </div>
+      </div>
+    </div>
+    <div id="outputArea" class="output-area" style="display: none;">
+      <div class="output-box">
+        <h2>Original Image</h2>
+        <div id="imagePreview">
+          <img id="previewImage" src="" alt="Image Preview">
+        </div>
+      </div>
+      <div id="asciiResult" class="output-box">
+        <div class="result-actions">
+          <button id="copyButton" class="action-button">Copy</button>
+          <button id="downloadButton" class="action-button">Download (.txt)</button>
+        </div>
+        <h2>ASCII Result</h2>
+        <div id="asciiOutput"></div>
+      </div>
+    </div>
+    <p id="initialMessage">Please upload an image to start.</p>
+  </div>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const imageInput = document.getElementById('imageInput');
+      const widthInput = document.getElementById('widthInput');
+      const invertCheckbox = document.getElementById('invertCheckbox');
+      const colorCheckbox = document.getElementById('colorCheckbox');
+      const charSetSelect = document.getElementById('charSetSelect');
+
+      const previewImage = document.getElementById('previewImage');
+      const asciiOutput = document.getElementById('asciiOutput');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const copyButton = document.getElementById('copyButton');
+      const downloadButton = document.getElementById('downloadButton');
+      const outputArea = document.getElementById('outputArea');
+      const initialMessage = document.getElementById('initialMessage');
+
+      const CHAR_SETS = {
+        standard: ' .,:;irsXA253hMHGS#9B&@',
+        detailed: ' `.-_,\':;!~+*i?lI7vLcYUFXZO#$&%MW@',
+        blocks: ' ░▒▓█',
+        digital: ' .:|T10XWM',
+        geometric: ' ○•◘■',
+        minimalist: ' `·-=',
+        japanese: 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんアイウエオカキクケコサシスセソタチツテトナニヌネノ'
+      };
+
+      let currentImage = null;
+
+      const generateAscii = () => {
+        if (!currentImage) return;
+
+        const width = parseInt(widthInput.value) || 120;
+        const useColor = colorCheckbox.checked;
+
+        const aspectRatio = currentImage.height / currentImage.width;
+        const height = Math.floor(width * aspectRatio * 0.55);
+
+        canvas.width = width;
+        canvas.height = height;
+
+        ctx.drawImage(currentImage, 0, 0, width, height);
+        const imageData = ctx.getImageData(0, 0, width, height);
+        const data = imageData.data;
+
+        const baseRamp = CHAR_SETS[charSetSelect.value].split('');
+        const finalRamp = invertCheckbox.checked ? baseRamp : [...baseRamp].reverse();
+
+        let outputContent = '';
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          const brightness = (0.2126 * r + 0.7152 * g + 0.0722 * b);
+          const charIndex = Math.floor((brightness / 255) * (finalRamp.length - 1));
+          const char = finalRamp[charIndex] || ' ';
+
+          if (useColor) {
+            const color = `rgb(${r},${g},${b})`;
+            const safeChar = {'<': '&lt;', '>': '&gt;', '&': '&amp;'}[char] || char;
+            outputContent += `<span style="color: ${color};">${safeChar}</span>`;
+          } else {
+            outputContent += char;
+          }
+
+          if ((i / 4 + 1) % width === 0) {
+            outputContent += '\n';
+          }
+        }
+
+        if (useColor) {
+          asciiOutput.innerHTML = outputContent;
+        } else {
+          asciiOutput.textContent = outputContent;
+        }
+      };
+
+      imageInput.addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            currentImage = img;
+            previewImage.src = event.target.result;
+            initialMessage.style.display = 'none';
+            outputArea.style.display = 'grid';
+            generateAscii();
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      [widthInput, invertCheckbox, colorCheckbox, charSetSelect].forEach(input => {
+        input.addEventListener('change', generateAscii);
+      });
+      copyButton.addEventListener('click', () => {
+        navigator.clipboard.writeText(asciiOutput.textContent).then(() => {
+          copyButton.textContent = 'Copied!';
+          setTimeout(() => { copyButton.textContent = 'Copy'; }, 2000);
+        }).catch(err => { console.error('Copy failed: ', err); });
+      });
+      downloadButton.addEventListener('click', () => {
+        const text = asciiOutput.textContent;
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'ascii-art.txt';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      });
+    });
+  </script>
+</body>
+</html>
